@@ -155,16 +155,66 @@
     return null;
   }
 
-  function extractName(text) {
-    const lines = text.split(/\r?\n/);
-    const skip = /参数|參數|iphone|电影|電影|适合|適合|调色|調色|教程|具体|具體/i;
+  function lastNameToken(line) {
+    const skipToken = /调色|調色|参数|參數|电影|電影|适合|適合|质感|質感|具体|具體|教程|街拍|建筑|建築|环境|環境|暖光/;
+    const tokens = line.match(/[\u4e00-\u9fff]{2,8}/g) || [];
+    for (let i = tokens.length - 1; i >= 0; i -= 1) {
+      if (skipToken.test(tokens[i])) continue;
+      return tokens[i];
+    }
+    return "";
+  }
+
+  function suggestNames(text) {
+    const lines = normalizeText(text).split(/\r?\n/).map(function (line) { return line.trim(); });
+    let header = -1;
     for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i].trim();
-      if (!line || line.length < 2 || line.length > 16) continue;
-      if (skip.test(line)) continue;
+      if (/调色参|調色參/.test(lines[i])) {
+        header = i;
+        break;
+      }
+    }
+    if (header < 0) return [];
+    const names = [];
+    let seen = 0;
+    for (let i = header - 1; i >= 0 && seen < 4; i -= 1) {
+      const line = lines[i];
+      if (!line) continue;
+      seen += 1;
       if (line.charAt(0) === "(" || line.charAt(0) === "（") continue;
+      const tokens = line.match(/[\u4e00-\u9fff]{2,8}/g) || [];
+      tokens.forEach(function (token) {
+        if (/调色|調色|参数|參數|电影|電影|适合|適合|质感|質感|具体|具體|教程|街拍|建筑|建築|环境|環境|暖光/.test(token)) return;
+        names.push(token);
+      });
+    }
+    return names;
+  }
+
+  function extractName(text) {
+    const lines = text.split(/\r?\n/).map(function (line) { return line.trim(); });
+    let header = -1;
+    for (let i = 0; i < lines.length; i += 1) {
+      if (/调色参|調色參/.test(lines[i])) {
+        header = i;
+        break;
+      }
+    }
+    if (header > 0) {
+      for (let i = header - 1; i >= 0; i -= 1) {
+        const line = lines[i];
+        if (!line) continue;
+        if (line.charAt(0) === "(" || line.charAt(0) === "（") continue;
+        const token = lastNameToken(line);
+        if (token) return token;
+      }
+    }
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      if (!line || line.charAt(0) === "(" || line.charAt(0) === "（") continue;
       if (/[:：=]?\s*[+-]?\d+\s*$/.test(line)) continue;
-      return line.replace(/[：:]\s*$/, "");
+      const token = lastNameToken(line);
+      if (token) return token;
     }
     return "貼上的配方";
   }
@@ -202,7 +252,7 @@
       return {
         ok: false,
         reason: "none",
-        name: "",
+        name: extractName(source),
         provided: {},
         omitted: ids.slice(),
         ambiguous: ambiguous,
@@ -272,5 +322,6 @@
     parseTutorial: parseTutorial,
     describe: describe,
     markOmitted: markOmitted,
+    suggestNames: suggestNames,
   };
 });

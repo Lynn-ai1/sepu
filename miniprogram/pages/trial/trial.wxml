@@ -70,7 +70,7 @@
       <text class="fine">配方文字描述的是用意。畫面裡沒有計算增豔和陰影。</text>
 
       <text class="h2">貼上教程文字</text>
-      <text class="fine">貼上小紅書或照片調整教程裡的參數。讀不到就不會改目前的配方。不做截圖辨識，也不讀連結。</text>
+      <text class="fine">貼上教程裡的參數。讀不到就不會改目前的配方。不讀連結。截圖辨識還沒有放進小程式：中文辨識資料放不進套件，這裡也不使用微信的文字辨識服務。請改貼參數文字，或用網頁預覽從截圖讀取。</text>
       <textarea class="tutorial" maxlength="4000" placeholder="例如曝光 -5、增豔 +20、亮部 -30" value="{{tutorialText}}" bindinput="onTutorialText" />
       <button class="btn" bindtap="readTutorial">讀取參數</button>
 

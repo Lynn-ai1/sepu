@@ -428,19 +428,17 @@
     setSource(makeSwatch(), "內建色塊，不是照片");
   });
 
-  const tutorialText = document.getElementById("tutorial-text");
-  const tutorialNote = document.getElementById("tutorial-note");
-  document.getElementById("read-tutorial").addEventListener("click", function () {
-    const result = parser.parseTutorial(tutorialText.value, schema);
-    tutorialNote.textContent = parser.describe(result, schema);
-    if (!result.ok) {
-      setStatus(parser.describe(result, schema));
+  function applyParsedTutorial(result) {
+    const note = parser.describe(result, schema);
+    if (tutorialNote) tutorialNote.textContent = note;
+    if (!result.ok || !result.values) {
+      setStatus(note || "這段內容讀不出調整參數，沒有改目前的配方。");
       return;
     }
     customRecipe = {
       id: "pasted",
       nameZhHant: result.name,
-      description: parser.describe(result, schema),
+      description: note,
       disclaimer: "貼上的參數仍用近似算法預覽，不是 iPhone「照片」的「調整」。",
       status: "pasted",
       values: result.values,
@@ -455,6 +453,30 @@
     updateChrome();
     setStatus(customRecipe.description);
     if (source) scheduleRender(true);
+  }
+
+  const tutorialText = document.getElementById("tutorial-text");
+  const tutorialNote = document.getElementById("tutorial-note");
+  document.getElementById("read-tutorial").addEventListener("click", function () {
+    applyParsedTutorial(parser.parseTutorial(tutorialText.value, schema));
+  });
+
+  const tutorialImage = document.getElementById("tutorial-image");
+  document.getElementById("read-screenshot").addEventListener("click", function () {
+    tutorialImage.click();
+  });
+  tutorialImage.addEventListener("change", function () {
+    const file = tutorialImage.files && tutorialImage.files[0];
+    tutorialImage.value = "";
+    if (!file) return;
+    setStatus("正在讀取截圖。辨識在這台瀏覽器裡進行，截圖不會上傳。首次會下載中文辨識資料。");
+    globalThis.SepuScreenshot.recognizeFile(file).then(function (texts) {
+      return globalThis.SepuRecognize.recognizeFromOcrTexts(texts, schema);
+    }).then(function (result) {
+      applyParsedTutorial(result);
+    }).catch(function () {
+      setStatus("這張截圖讀不出調整參數，沒有改目前的配方。");
+    });
   });
 
   saveButton.addEventListener("click", function () {
