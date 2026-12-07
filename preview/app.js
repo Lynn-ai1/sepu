@@ -2,6 +2,7 @@
   const schema = globalThis.SEPU_SCHEMA;
   const adjust = globalThis.SepuAdjust;
   const present = globalThis.SepuPresent;
+  const parser = globalThis.SepuParse;
   const MAX_EDGE = 1600;
 
   const recipesEl = document.getElementById("recipes");
@@ -28,9 +29,11 @@
 
   const STATUS_LABEL = {
     "starter-demo-unverified": "起始示範，尚未在 iPhone 相簿驗證",
+    pasted: "從教程文字讀入",
   };
 
   let recipeId = schema.recipes[0].id;
+  let customRecipe = null;
   let intensity = 100;
   let source = null;
   let sourceLabel = "";
@@ -39,6 +42,7 @@
   let fallbackUrl = "";
 
   function currentRecipe() {
+    if (customRecipe && customRecipe.id === recipeId) return customRecipe;
     return schema.recipes.find(function (recipe) {
       return recipe.id === recipeId;
     });
@@ -68,6 +72,7 @@
       label.append(input, text);
       input.addEventListener("change", function () {
         if (!input.checked) return;
+        customRecipe = null;
         recipeId = recipe.id;
         renderRecipes();
         renderRecipeCopy();
@@ -86,9 +91,13 @@
   }
 
   function renderRows() {
-    const rows = present.buildRows(schema.parameters, currentRecipe().values, intensity);
+    const recipe = currentRecipe();
+    const shown = parser.markOmitted(
+      present.buildRows(schema.parameters, recipe.values, intensity),
+      recipe.omittedIds || [],
+    );
     paramsEl.replaceChildren();
-    rows.forEach(function (row) {
+    shown.forEach(function (row) {
       const li = document.createElement("li");
       li.className = "param";
       li.dataset.code = row.code;
@@ -417,6 +426,35 @@
 
   swatchButton.addEventListener("click", function () {
     setSource(makeSwatch(), "內建色塊，不是照片");
+  });
+
+  const tutorialText = document.getElementById("tutorial-text");
+  const tutorialNote = document.getElementById("tutorial-note");
+  document.getElementById("read-tutorial").addEventListener("click", function () {
+    const result = parser.parseTutorial(tutorialText.value, schema);
+    tutorialNote.textContent = parser.describe(result, schema);
+    if (!result.ok) {
+      setStatus(parser.describe(result, schema));
+      return;
+    }
+    customRecipe = {
+      id: "pasted",
+      nameZhHant: result.name,
+      description: parser.describe(result, schema),
+      disclaimer: "貼上的參數仍用近似算法預覽，不是 iPhone「照片」的「調整」。",
+      status: "pasted",
+      values: result.values,
+      omittedIds: result.omitted,
+    };
+    recipeId = customRecipe.id;
+    intensity = 100;
+    intensityInput.value = "100";
+    renderRecipes();
+    renderRecipeCopy();
+    renderRows();
+    updateChrome();
+    setStatus(customRecipe.description);
+    if (source) scheduleRender(true);
   });
 
   saveButton.addEventListener("click", function () {

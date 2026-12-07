@@ -205,6 +205,19 @@
 
 .fine { margin-top: 6px; color: #3f3f3f; font-size: 13px; line-height: 1.45; }
 
+.tutorial {
+  width: 100%;
+  min-height: 140px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #1c1c1c;
+  font-size: 14px;
+}
+
+.state.omitted { color: #6b3e00; font-weight: 600; }
+
 .name-input {
   margin-top: 8px;
   min-height: 44px;

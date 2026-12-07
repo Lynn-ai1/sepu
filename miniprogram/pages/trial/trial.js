@@ -1,4 +1,5 @@
 const adjust = require("../../shared/adjust.js");
+const parser = require("../../shared/parse-tutorial.js");
 const present = require("../../shared/present.js");
 const records = require("../../shared/recipe-record.js");
 const schema = require("../../shared/schema.js");
@@ -8,6 +9,7 @@ const STATUS_LABEL = {
   "starter-demo-unverified": "起始示範，尚未在 iPhone 相簿驗證",
   local: "這台裝置收藏的配方",
   shared: "分享卡帶入的配方",
+  pasted: "從教程文字讀入",
 };
 
 const wxStorage = {
@@ -90,6 +92,7 @@ Page({
     favoriteName: "",
     favorites: [],
     renamingId: "",
+    tutorialText: "",
   },
 
   onLoad: function (options) {
@@ -175,7 +178,7 @@ Page({
   },
 
   makeRows: function (recipe, intensity) {
-    return present.buildRows(schema.parameters, recipe.values, intensity).map(function (row) {
+    const rows = present.buildRows(schema.parameters, recipe.values, intensity).map(function (row) {
       const pct = (row.value + 100) / 2;
       let fillLeft = "50%";
       let fillWidth = "0%";
@@ -186,6 +189,33 @@ Page({
       }
       return Object.assign({}, row, { fillLeft: fillLeft, fillWidth: fillWidth });
     });
+    return parser.markOmitted(rows, recipe.omittedIds || []);
+  },
+
+  onTutorialText: function (event) {
+    this.setData({ tutorialText: event.detail.value });
+  },
+
+  readTutorial: function () {
+    const result = parser.parseTutorial(this.data.tutorialText, schema);
+    if (!result.ok) {
+      this.setData({ status: parser.describe(result, schema) });
+      return;
+    }
+    this.customRecipe = {
+      id: "pasted",
+      name: result.name,
+      nameZhHant: result.name,
+      description: parser.describe(result, schema),
+      disclaimer: "貼上的參數仍用近似算法預覽，不是 iPhone「照片」的「調整」。",
+      status: "pasted",
+      values: result.values,
+      omittedIds: result.omitted,
+    };
+    this.setData({ renamingId: "" });
+    this.applyRecipe(this.customRecipe, 100);
+    this.setData({ status: this.customRecipe.description });
+    if (this.source) this.scheduleRender();
   },
 
   onRecipe: function (event) {

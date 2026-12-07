@@ -90,6 +90,13 @@
         <p id="recipe-desc"></p>
         <p id="recipe-disclaimer" class="fine"></p>
         <p class="fine">配方文字描述的是用意。畫面裡沒有計算增豔和陰影。</p>
+        <section aria-labelledby="tutorial-heading">
+          <h2 id="tutorial-heading">貼上教程文字</h2>
+          <p class="fine">貼上小紅書或照片調整教程裡的參數。讀不到就不會改目前的配方。不做截圖辨識，也不讀連結。</p>
+          <textarea id="tutorial-text" rows="8" placeholder="例如曝光 -5、增豔 +20、亮部 -30"></textarea>
+          <button type="button" class="button" id="read-tutorial">讀取參數</button>
+          <p id="tutorial-note" class="fine"></p>
+        </section>
         <p class="fine">比較和儲存用同一張工作圖，長邊最多 1600 像素，不是原檔尺寸。存下的圖沒有加上這段說明。</p>
         <div id="save-fallback"></div>
 
@@ -123,6 +130,7 @@
     <script src="../miniprogram/shared/schema.js"></script>
     <script src="../miniprogram/shared/adjust.js"></script>
     <script src="../miniprogram/shared/present.js"></script>
+    <script src="../miniprogram/shared/parse-tutorial.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

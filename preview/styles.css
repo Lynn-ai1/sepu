@@ -130,6 +130,20 @@ h2 {
   text-wrap: balance;
 }
 
+#tutorial-text {
+  display: block;
+  width: 100%;
+  min-height: 8rem;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+#read-tutorial { margin-top: 8px; }
+
 .disclaimer {
   background: var(--warn-bg);
   color: var(--warn-ink);
@@ -557,7 +571,8 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .param[data-code="regional"] .param-state,
-.param[data-code="negative-unverified"] .param-state {
+.param[data-code="negative-unverified"] .param-state,
+.param[data-code="omitted"] .param-state {
   color: var(--warn-strong);
   font-weight: 600;
 }
